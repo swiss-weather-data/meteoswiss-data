@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 BASE = 'https://data.geo.admin.ch'
 COLLECTION = 'ch.meteoschweiz.ogd-local-forecasting'
-USER_AGENT = 'meteoswiss-data (+https://github.com/naokipeter/meteoswiss-data)'
+USER_AGENT = 'meteoswiss-data (+https://github.com/swiss-weather-data/meteoswiss-data)'
 
 # MeteoSwiss parameter -> name in the JSON files. Days are Swiss calendar days.
 PARAMETERS = {
