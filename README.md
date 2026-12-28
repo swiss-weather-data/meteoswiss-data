@@ -24,7 +24,7 @@ Example: <https://naokipeter.github.io/meteoswiss-data/8050.json>
 | `temperature_max`, `temperature_min` | Highest and lowest temperature in °C | `tre200px`, `tre200pn` |
 | `precipitation` | Total precipitation in mm | `rka150p0` |
 
-If a post code covers several places, the main one is used.
+If a post code covers several places, the main one is used. Four-digit numbers without a forecast, e.g. 3000, return an empty `forecast` list.
 
 ## How it works
 

@@ -128,6 +128,10 @@ def build(output, base=BASE, now=None, min_post_codes=MIN_POST_CODES):
     for post_code, content in files.items():
         text = json.dumps(content, ensure_ascii=False, separators=(',', ':'))
         (output / f'{post_code}.json').write_text(text, encoding='utf-8')
+    # Other four-digit numbers get an empty forecast, so that a request for them is not an error
+    for number in range(1000, 10000):
+        if str(number) not in files:
+            (output / f'{number}.json').write_text(f'{{"post_code":"{number}","forecast":[]}}', encoding='utf-8')
     page = Path(__file__).with_name('index.html').read_text(encoding='utf-8')
     (output / 'index.html').write_text(page.replace('{{updated}}', updated), encoding='utf-8')
     print(f'{len(files)} post codes, forecast run {updated}')

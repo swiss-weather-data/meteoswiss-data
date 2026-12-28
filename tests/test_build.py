@@ -75,7 +75,8 @@ class BuildTest(unittest.TestCase):
 
     def test_result(self):
         files = self.run_build()
-        self.assertEqual(set(files), {'8050.json', '1892.json', 'index.html'})
+        self.assertEqual(len(files), 9000 + 1)  # 1000 to 9999 and index.html
+        self.assertEqual(json.loads(files['3000.json']), {'post_code': '3000', 'forecast': []})
         data = json.loads(files['8050.json'])
         self.assertEqual((data['name'], data['updated']), ('Zürich', '2026-12-28T08:00:00Z'))
         self.assertEqual(data['forecast'][0], {'date': '2026-12-28', 'symbol': 14, 'temperature_max': 9.4,
