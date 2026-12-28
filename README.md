@@ -1,6 +1,6 @@
 # Swiss weather forecast by post code
 
-Turns the [local forecast](https://opendatadocs.meteoswiss.ch/e-forecast-data/e4-local-forecast-data) from the MeteoSwiss open data into one small JSON file per Swiss post code. Made for the TRMNL plugin [MeteoSwiss Forecast](https://github.com/naokipeter/trmnl-meteoswiss-forecast).
+Turns the [local forecast](https://opendatadocs.meteoswiss.ch/e-forecast-data/e4-local-forecast-data) from the MeteoSwiss open data into one small JSON file per Swiss post code. Made for the TRMNL plugin [Swiss Weather Forecast](https://github.com/naokipeter/trmnl-meteoswiss-forecast).
 
 Example: <https://swiss-weather-data.github.io/meteoswiss-data/8050.json>
 
