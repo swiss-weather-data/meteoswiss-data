@@ -30,6 +30,8 @@ If a post code covers several places, the main one is used. Four-digit numbers w
 
 Twice an hour, a [GitHub Action](.github/workflows/publish.yml) runs [`build.py`](build.py), which downloads four files from MeteoSwiss and writes the JSON files. They are published to GitHub Pages without being committed. If something is missing or incomplete, the script stops and the last version stays online.
 
+A [second action](.github/workflows/keep-active.yml) makes an empty commit about once a month, because GitHub switches off schedules in public repositories after 60 days without activity.
+
 Run it yourself (Python 3.9 or newer, no packages needed):
 
 ```
