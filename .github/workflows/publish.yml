@@ -2,7 +2,7 @@ name: Publish forecast
 
 on:
   schedule:
-    - cron: '23 * * * *' # once an hour; MeteoSwiss publishes a new run every hour
+    - cron: '23,53 * * * *' # MeteoSwiss publishes every hour; twice, because GitHub sometimes skips a run
   push:
     branches: [main]
   workflow_dispatch: # start by hand
