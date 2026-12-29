@@ -28,7 +28,7 @@ If a post code covers several places, the main one is used. Four-digit numbers w
 
 ## How it works
 
-Twice an hour, a [GitHub Action](.github/workflows/publish.yml) runs [`build.py`](build.py), which downloads four files from MeteoSwiss and writes the JSON files. They are published to GitHub Pages without being committed. If something is missing or incomplete, the script stops and the last version stays online. A newer forecast is never replaced by an older one.
+Once an hour, [cron-job.org](https://cron-job.org) starts a [GitHub Action](.github/workflows/publish.yml), because GitHub's own schedule skips many runs and only serves as a backup. The action runs [`build.py`](build.py), which downloads four files from MeteoSwiss and writes the JSON files. They are published to GitHub Pages without being committed. If something is missing or incomplete, the script stops and the last version stays online. A newer forecast is never replaced by an older one.
 
 A [second action](.github/workflows/keep-active.yml) makes an empty commit about once a month, because GitHub switches off schedules in public repositories after 60 days without activity.
 
