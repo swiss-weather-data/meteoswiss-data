@@ -29,12 +29,18 @@ jobs:
         if: github.event_name != 'schedule'
         run: python3 -m unittest discover -s tests
       - name: Build the JSON files
-        run: python3 build.py site
+        id: build
+        run: |
+          python3 build.py site
+          if [ -f site/index.html ]; then echo 'publish=true' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/configure-pages@v6
+        if: steps.build.outputs.publish == 'true'
       - uses: actions/upload-pages-artifact@v5
+        if: steps.build.outputs.publish == 'true'
         with:
           path: site
           retention-days: 1
       - name: Publish to GitHub Pages
+        if: steps.build.outputs.publish == 'true'
         id: deployment
         uses: actions/deploy-pages@v5

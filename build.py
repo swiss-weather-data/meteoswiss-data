@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 BASE = 'https://data.geo.admin.ch'
 COLLECTION = 'ch.meteoschweiz.ogd-local-forecasting'
+PUBLISHED = 'https://swiss-weather-data.github.io/meteoswiss-data/3011.json'
 USER_AGENT = 'meteoswiss-data (+https://github.com/swiss-weather-data/meteoswiss-data)'
 
 # MeteoSwiss parameter -> name in the JSON files. Days are Swiss calendar days.
@@ -64,6 +65,14 @@ def newest_run(items):
     return max(complete), runs[max(complete)]
 
 
+def published_run(url):
+    """Forecast run that is online now, e.g. 202612280900. Empty if unknown."""
+    try:
+        return re.sub(r'\D', '', json.loads(download(url, tries=1))['updated'])[:12]
+    except (OSError, ValueError, KeyError):
+        return ''
+
+
 def choose_points(rows):
     """One point per post code: {point_id: (post code, name)}.
 
@@ -95,10 +104,15 @@ def collect(tables, points, today):
     return result
 
 
-def build(output, base=BASE, now=None, min_post_codes=MIN_POST_CODES):
+def build(output, base=BASE, now=None, min_post_codes=MIN_POST_CODES, published=PUBLISHED):
     now = now or datetime.now(ZoneInfo('Europe/Zurich'))
     items = json.loads(download(f'{base}/api/stac/v1/collections/{COLLECTION}/items?limit=100'))
     run, urls = newest_run(items)
+    online = published_run(published)
+    if run < online:
+        # Happens when the data portal has problems and returns an old list. Write nothing, keep what is online.
+        print(f'Newest run found is {run}, but {online} is already online: nothing to publish')
+        return
     points = choose_points(read_csv(download(f'{base}/{COLLECTION}/ogd-local-forecasting_meta_point.csv')))
     tables = {parameter: read_csv(download(url)) for parameter, url in urls.items()}
     values = collect(tables, points, today=now.strftime('%Y-%m-%d'))

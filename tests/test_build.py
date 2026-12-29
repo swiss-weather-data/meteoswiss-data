@@ -21,6 +21,7 @@ class FakeMeteoSwiss(BaseHTTPRequestHandler):
     missing = None    # (point_id, day) without a value
     days = range(27, 32)
     failures = 0
+    online = '2026-12-28T07:00:00Z'  # run that is already published
 
     def do_GET(self):
         if FakeMeteoSwiss.failures:
@@ -28,7 +29,9 @@ class FakeMeteoSwiss(BaseHTTPRequestHandler):
             self.send_error(503)
             return
         host = f'http://127.0.0.1:{self.server.server_port}'
-        if '/items' in self.path:
+        if self.path == '/published.json':
+            body = json.dumps({'updated': self.online})
+        elif '/items' in self.path:
             def assets(run, parameters):
                 return {f'vnut12.lssw.{run}.{p}.csv': {'href': f'{host}/{run}/{p}.csv'} for p in parameters}
             body = json.dumps({'features': [
@@ -59,6 +62,7 @@ class FakeMeteoSwiss(BaseHTTPRequestHandler):
 class BuildTest(unittest.TestCase):
     def setUp(self):
         FakeMeteoSwiss.missing, FakeMeteoSwiss.failures = None, 0
+        FakeMeteoSwiss.online = '2026-12-28T07:00:00Z'
         self.server = HTTPServer(('127.0.0.1', 0), FakeMeteoSwiss)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.folder = tempfile.TemporaryDirectory()
@@ -70,8 +74,9 @@ class BuildTest(unittest.TestCase):
 
     def run_build(self, min_post_codes=2):
         out = Path(self.folder.name) / 'site'
-        build.build(out, f'http://127.0.0.1:{self.server.server_port}', datetime(2026, 12, 28, 10), min_post_codes)
-        return {f.name: f.read_text(encoding='utf-8') for f in out.iterdir()}
+        host = f'http://127.0.0.1:{self.server.server_port}'
+        build.build(out, host, datetime(2026, 12, 28, 10), min_post_codes, f'{host}/published.json')
+        return {f.name: f.read_text(encoding='utf-8') for f in out.iterdir()} if out.exists() else {}
 
     def test_result(self):
         files = self.run_build()
@@ -87,6 +92,16 @@ class BuildTest(unittest.TestCase):
 
     def test_retries_after_server_error(self):
         FakeMeteoSwiss.failures = 2
+        self.assertIn('8050.json', self.run_build())
+
+    def test_never_replaces_a_newer_run(self):
+        FakeMeteoSwiss.online = '2026-12-28T09:00:00Z'
+        self.assertEqual(self.run_build(), {})
+        FakeMeteoSwiss.online = '2026-12-28T08:00:00Z'
+        self.assertIn('8050.json', self.run_build())
+
+    def test_publishes_if_the_online_run_is_unknown(self):
+        FakeMeteoSwiss.online = ''
         self.assertIn('8050.json', self.run_build())
 
     def test_stops_if_incomplete(self):
